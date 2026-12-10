@@ -1,0 +1,126 @@
+  <header class="topbar">
+    <h1>Calorieën</h1>
+    <nav class="datenav" aria-label="Dag kiezen">
+      <button type="button" class="icon-btn" id="prev-day" aria-label="Vorige dag">‹</button>
+      <label class="date-label">
+        <span id="date-text">Vandaag</span>
+        <input type="date" id="date-input" aria-label="Datum">
+      </label>
+      <button type="button" class="icon-btn" id="next-day" aria-label="Volgende dag">›</button>
+      <button type="button" class="chip" id="today-btn" hidden>Vandaag</button>
+      <claude-share></claude-share>
+    </nav>
+  </header>
+
+  <main>
+    <p class="banner" id="banner" hidden></p>
+
+    <section class="card" id="input-card">
+      <h2>Wat heb je gegeten?</h2>
+      <form id="estimate-form">
+        <div class="segmented" role="radiogroup" aria-label="Type maaltijd">
+          <label><input type="radio" name="meal_type" value="ontbijt"><span>Ontbijt</span></label>
+          <label><input type="radio" name="meal_type" value="lunch"><span>Lunch</span></label>
+          <label><input type="radio" name="meal_type" value="avondeten"><span>Avondeten</span></label>
+          <label><input type="radio" name="meal_type" value="snack"><span>Snack</span></label>
+        </div>
+        <textarea id="description" rows="3" maxlength="1000"
+          placeholder="Bijv. “2 boterhammen met kaas en een glas melk” of “bord pasta bolognese, grote portie”"></textarea>
+        <div class="row-actions">
+          <button type="submit" class="btn primary" id="estimate-btn">
+            <span class="btn-label">Schat met AI</span><span class="spinner" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn" id="stop-btn" hidden>Stop</button>
+          <button type="button" class="btn ghost" id="manual-btn">Handmatig invoeren</button>
+        </div>
+        <p class="muted small" id="ai-note" hidden></p>
+      </form>
+    </section>
+
+    <section class="card editor" id="editor" hidden aria-live="polite">
+      <div class="editor-head">
+        <h2 id="editor-title">Controleer de schatting</h2>
+        <select id="editor-type" aria-label="Type maaltijd">
+          <option value="ontbijt">Ontbijt</option>
+          <option value="lunch">Lunch</option>
+          <option value="avondeten">Avondeten</option>
+          <option value="snack">Snack</option>
+        </select>
+      </div>
+      <label class="field"><span>Omschrijving</span><input type="text" id="editor-desc" maxlength="1000"></label>
+      <label class="field"><span>Aannames van de AI</span>
+        <textarea id="editor-assumptions" rows="2" maxlength="2000" placeholder="(geen)"></textarea></label>
+      <div class="items-head" aria-hidden="true">
+        <span>Onderdeel &amp; portie</span><span>kcal</span><span>Eiwit</span><span>Koolh.</span><span>Vet</span><span></span>
+      </div>
+      <ol id="items" class="items"></ol>
+      <button type="button" class="btn ghost small" id="add-item">+ Onderdeel toevoegen</button>
+      <div class="editor-total" id="editor-total"></div>
+      <div class="row-actions">
+        <button type="button" class="btn primary" id="save-btn">Opslaan</button>
+        <button type="button" class="btn" id="reestimate-btn"><span class="btn-label">Opnieuw schatten</span><span class="spinner" aria-hidden="true"></span></button>
+        <button type="button" class="btn ghost" id="cancel-btn">Annuleren</button>
+      </div>
+    </section>
+
+    <section class="card" id="day-card">
+      <div class="day-head">
+        <h2 id="day-title">Vandaag</h2>
+        <div class="kcal-big"><strong id="day-kcal">0</strong> <span id="day-goal">/ 2.000 kcal</span></div>
+      </div>
+      <div id="progress" class="progress-list"></div>
+    </section>
+
+    <section class="card" id="meals-card">
+      <h2>Maaltijden</h2>
+      <div id="meals"><p class="empty">Laden…</p></div>
+    </section>
+
+    <section class="card" id="week-card">
+      <div class="week-head">
+        <h2 id="week-title">Kcal per dag</h2>
+        <div class="week-nav">
+          <button type="button" class="icon-btn" id="prev-week" aria-label="Vorige week">‹</button>
+          <button type="button" class="icon-btn" id="next-week" aria-label="Volgende week">›</button>
+        </div>
+      </div>
+      <p class="muted small" id="week-sub"></p>
+      <div class="chart-wrap" id="chart"></div>
+      <details class="table-toggle">
+        <summary>Toon als tabel</summary>
+        <div class="table-scroll"><table id="week-table"></table></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <details id="goals-details">
+        <summary><h2>Dagdoelen instellen</h2></summary>
+        <form id="goals-form" class="goals-grid">
+          <label class="field"><span>Calorieën (kcal)</span><input type="text" inputmode="decimal" name="kcal" required></label>
+          <label class="field"><span>Eiwit (g)</span><input type="text" inputmode="decimal" name="protein_g" required></label>
+          <label class="field"><span>Koolhydraten (g)</span><input type="text" inputmode="decimal" name="carbs_g" required></label>
+          <label class="field"><span>Vet (g)</span><input type="text" inputmode="decimal" name="fat_g" required></label>
+          <div class="row-actions"><button type="submit" class="btn primary">Doelen opslaan</button></div>
+        </form>
+      </details>
+    </section>
+
+    <p class="footnote">Schattingen door Claude zijn indicatief; controleer ze. AI-aanroepen gebruiken je eigen Claude-tegoed. Je maaltijden worden privé opgeslagen: alleen jij ziet ze.</p>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <template id="item-tpl">
+    <li class="item">
+      <div class="item-text">
+        <input type="text" class="i-name" placeholder="Onderdeel" aria-label="Naam onderdeel" maxlength="200">
+        <input type="text" class="i-portion" placeholder="Portie, bijv. 2 sneetjes (70 g)" aria-label="Portie" maxlength="300">
+      </div>
+      <label class="num"><span>kcal</span><input type="text" class="i-kcal" inputmode="decimal" autocomplete="off" aria-label="kcal"></label>
+      <label class="num"><span>Eiwit g</span><input type="text" class="i-protein" inputmode="decimal" autocomplete="off" aria-label="Eiwit gram"></label>
+      <label class="num"><span>Koolh. g</span><input type="text" class="i-carbs" inputmode="decimal" autocomplete="off" aria-label="Koolhydraten gram"></label>
+      <label class="num"><span>Vet g</span><input type="text" class="i-fat" inputmode="decimal" autocomplete="off" aria-label="Vet gram"></label>
+      <button type="button" class="icon-btn danger i-del" aria-label="Onderdeel verwijderen">×</button>
+    </li>
+  </template>

@@ -142,3 +142,17 @@ calorie-tracker/
 - Schattingen zijn indicatief; controleer ze, vooral bij zelfgemaakte gerechten.
 - De database is een gewoon bestand (`data/calorieen.db`); kopieer het om een
   back-up te maken. Een ander pad kies je met `CALORIE_DB` in `.env`.
+
+## Artifact-versie (in de browser, zonder installatie)
+
+`artifact/` bevat een versie die als Claude-artifact draait: één HTML-pagina
+zonder server. Daarin:
+
+- roept de pagina Claude aan via de `sample`-functie van het artifact, op het
+  Claude-account van wie de pagina gebruikt (geen API-key nodig; de eerste keer
+  vraagt Claude om toestemming);
+- worden maaltijden en doelen privé per persoon opgeslagen in de database van
+  het artifact (`db`), in plaats van in SQLite.
+
+Bouwen na een wijziging: `python artifact/build.py` (voegt `static/style.css`,
+`artifact/body.html` en `artifact/app.js` samen tot `artifact/index.html`).
